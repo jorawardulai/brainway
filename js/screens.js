@@ -27,7 +27,7 @@ const renderMiniBoardStrip = () =>
   `<div class="mstrip"><i class="c-red"></i><i class="free"></i><i class="c-green"></i><i class="c-yellow"></i><i class="c-purple"></i></div>`
 // Render the home screen and its primary navigation.
 SCREEN_RENDERERS.home = () => {
-  const homeMarkup = `<div class="topbar homehead"><div class="row" style="width:100%"><span class="grow"></span>${renderToolButtons(false)}</div><img class="logo-st" src="logo/stacked-white.svg" alt="Brainway"></div>${renderResumeCard()}
+  const homeMarkup =   `<div class="topbar homehead"><div class="row" style="width:100%"><span class="grow"></span>${renderToolButtons(false)}</div><img class="logo-st" src="logo/stacked-white.svg" alt="Brainway"></div>${renderResumeCard()}
  <div class="stack center" style="align-items:center;gap:14px;margin:auto 0"><h1 class="h1">Learn. Answer. Move.</h1><p class="muted" style="margin:0;max-width:30ch">Learn the jobs of digital, one square at a time.</p>${renderMiniBoardStrip()}</div>`
   const homeActionsMarkup = `<button class="btn primary lg block" data-a="go" data-s="players">New game${renderIcon('arrowR')}</button><button class="btn outline lg block" data-a="go" data-s="library">${renderIcon('library')}Theme library</button><button class="btn outline lg block" data-a="tuto">${renderIcon('book')}How to play</button>`
   if (isDesktopLayout())
@@ -43,7 +43,7 @@ function renderPlayersSetup() {
   const playerCount = gameState.players.length
   return `<div class="stack" id="plist">${gameState.players.map((playerName, playerIndex) => `<div class="prow" draggable="true" data-i="${playerIndex}"><span class="grip" title="Drag to reorder">${renderIcon('grip')}</span><span class="num">${playerIndex + 1}</span><input aria-label="Player ${playerIndex + 1} name" id="pname${playerIndex}" value="${escapeHtml(playerName)}" placeholder="Player name" data-i="${playerIndex}" maxlength="16"><button class="iconbtn" data-a="up" data-i="${playerIndex}" aria-label="Move up" ${playerIndex === 0 ? 'disabled' : ''}>${renderIcon('chevU')}</button><button class="iconbtn" data-a="down" data-i="${playerIndex}" aria-label="Move down" ${playerIndex === playerCount - 1 ? 'disabled' : ''}>${renderIcon('chevD')}</button><button class="iconbtn" data-a="rm" data-i="${playerIndex}" aria-label="Remove" ${playerCount <= 2 ? 'disabled' : ''}>${renderIcon('x')}</button></div>`).join('')}
  ${playerCount < MAX_PLAYERS ? `<button class="btn outline block" data-a="addp">${renderIcon('plus')}Add player</button>` : ''}</div>
- <button class="btn secondary block" data-a="shufflep">${renderIcon('shuffle')}Shuffle order</button><p class="small muted center" style="margin:0">2 to ${MAX_PLAYERS} players. Player 1 starts.</p>
+ <button class="btn secondary block" data-a="shufflep">${renderIcon('shuffle')}Shuffle order</button><p class="small muted center" style="margin:0">2 to ${MAX_PLAYERS} players. Highest starting roll goes first; ties follow turn order.</p>
  <button class="list-item physical-die-option ${gameState.physicalDie ? 'checked' : ''}" data-a="togglePhysicalDie" role="checkbox" aria-checked="${gameState.physicalDie}"><span class="physical-checkbox" aria-hidden="true">${gameState.physicalDie ? renderIcon('check') : ''}</span><span class="grow stack" style="gap:2px;text-align:left"><b class="label" style="font-size:16px">Use a physical die</b><span class="small muted">Enter each roll from 1 to 6 instead of using the app's die.</span></span></button>`
 }
 // Render one selectable theme slot for each board colour.
@@ -72,7 +72,7 @@ SCREEN_RENDERERS.players = () => {
     )
   }
   return renderMobileLayout(
-    `${renderTopBar('Back', 'Step 1 of 3')}${renderSetupProgress(1)}<div class="stack" style="gap:4px"><h1 class="h1">Who's playing?</h1><p class="muted" style="margin:0">Drag or use the arrows to set the turn order. Player 1 starts.</p></div>${renderPlayersSetup()}`,
+    `${renderTopBar('Back', 'Step 1 of 3')}${renderSetupProgress(1)}<div class="stack" style="gap:4px"><h1 class="h1">Who's playing?</h1><p class="muted" style="margin:0">Drag or use the arrows to set the turn order. Highest starting roll goes first; ties follow turn order.</p></div>${renderPlayersSetup()}`,
     `<button class="btn primary lg block" data-a="go" data-s="themes" ${arePlayersValid() ? '' : 'disabled'}>Choose themes${renderIcon('arrowR')}</button>`,
   )
 }
@@ -182,7 +182,12 @@ function renderPawnPlacement() {
   const isDesktop = isDesktopLayout()
   const headingMarkup = `<div class="stack" style="gap:4px"><h1 class="h1">Move your pawns</h1><p class="muted" style="margin:0">Put each pawn on its square of the board. Pawns can share a square.</p></div>`
   const playerPlacements = `<div class="stack">${playerNames.map((playerName, playerIndex) => `<div class="srow"><span class="num">${playerIndex + 1}</span><span class="grow">${escapeHtml(playerName)}</span><span class="small muted">${renderIcon('arrowR')}</span><span class="small muted">Square</span><span class="sqn">${gameState.starts[playerName]}</span></div>`).join('')}</div>`
-  const turnOrderNote = `<div class="callout">${renderIcon('info')}<span class="small muted">${escapeHtml(playerNames[0])} plays first, then ${playerNames.slice(1).map(escapeHtml).join(', then ')}.</span></div>`
+  const startingPlayerIndex = getStartingPlayerIndex()
+  const turnOrder = [
+    ...playerNames.slice(startingPlayerIndex),
+    ...playerNames.slice(0, startingPlayerIndex),
+  ]
+  const turnOrderNote = `<div class="callout">${renderIcon('info')}<span class="small muted">${escapeHtml(turnOrder[0])} plays first, then ${turnOrder.slice(1).map(escapeHtml).join(', then ')}.</span></div>`
   const startGameButton = `<button class="btn primary lg ${isDesktop ? '' : 'block'}" data-a="startGame">${renderIcon('check')}Pawns are on the board · Start${renderIcon('arrowR')}</button>`
   const rerollButton = `<button class="btn ghost ${isDesktop ? '' : 'block'}" data-a="rerollAll">${renderIcon('rotate')}Roll again for everyone</button>`
   if (isDesktop)

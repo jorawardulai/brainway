@@ -32,6 +32,17 @@ gameState = createInitialState()
 let viewMode = 'auto'
 // Return a random integer from zero up to, but not including, the limit.
 const randomInt = (limit) => Math.floor(Math.random() * limit)
+// Return the index of the player with the highest starting roll; ties keep list order.
+const getStartingPlayerIndex = () => {
+  let startingPlayerIndex = 0
+  for (let playerIndex = 1; playerIndex < gameState.players.length; playerIndex++) {
+    const playerName = gameState.players[playerIndex]
+    const startingPlayerName = gameState.players[startingPlayerIndex]
+    if (gameState.starts[playerName] > gameState.starts[startingPlayerName])
+      startingPlayerIndex = playerIndex
+  }
+  return startingPlayerIndex
+}
 // Return a shuffled copy without modifying the source array.
 const shuffleArray = (items) => {
   const shuffledItems = [...items]
@@ -53,7 +64,7 @@ function initializeGame() {
     decksByColor[color.id] = shuffleArray(theme.cards.map((_, cardIndex) => cardIndex))
   }
   gameState.game = {
-    turn: 0,
+    turn: getStartingPlayerIndex(),
     round: 1,
     decks: decksByColor,
     card: null,
